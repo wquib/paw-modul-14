@@ -151,16 +151,6 @@ class EmployeeController extends Controller
     {
         $pageTitle = 'Edit Employee';
 
-        // Mengambil data karyawan berdasarkan ID
-        // $employee = DB::table('employees')
-        //     ->where('id', $id)
-        //     ->first();
-
-        // abort_if($employee === null, 404);
-
-        // Mengambil seluruh data positions
-        // $positions = DB::table('positions')->get();
-
         // ELOQUENT
         $positions = Position::all();
         $employee = Employee::find($id);
@@ -185,6 +175,8 @@ class EmployeeController extends Controller
             'numeric' => 'Isi :attribute dengan angka',
             'unique' => ':attribute sudah terdaftar',
             'exists' => ':attribute tidak valid.',
+            'mimes' => 'File :attribute harus berformat PDF',
+            'max' => 'Ukuran file :attribute maksimal 2 MB',
         ];
 
         $validator = Validator::make($request->all(), [
@@ -193,31 +185,45 @@ class EmployeeController extends Controller
             'email' => 'required|email|unique:employees,email,' . $id,
             'age' => 'required|numeric',
             'position' => 'required|exists:positions,id',
+            'cv' => 'nullable|file|mimes:pdf|max:2048',
         ], $messages);
 
         if ($validator->fails()) {
             return redirect()->back()->withErrors($validator)->withInput();
         }
 
-        // UPDATE QUERY
-        // DB::table('employees')
-        //     ->where('id', $id)
-        //     ->update([
-        //         'firstname' => $request->firstName,
-        //         'lastname' => $request->lastName,
-        //         'email' => $request->email,
-        //         'age' => $request->age,
-        //         'position_id' => $request->position,
-        //         'updated_at' => now(),
-        //     ]);
+        // Get File
+        $file = $request->file('cv');
+
+        if ($file != null) {
+            $originalFilename = $file->getClientOriginalName();
+            $encryptedFilename = $file->hashName();
+
+            // Store File di disk local: storage/app/private/files
+            $file->store('files');
+        }
+
+
 
         // ELOQUENT
         $employee = Employee::find($id);
+
+        // Delete old files from storage
+        if ($employee->encrypted_filename !== null) {
+            Storage::delete('files/' . $employee->encrypted_filename);
+        }
+
         $employee->firstname = $request->firstName;
         $employee->lastname = $request->lastName;
         $employee->email = $request->email;
         $employee->age = $request->age;
         $employee->position_id = $request->position;
+
+        if ($file != null) {
+            $employee->original_filename = $originalFilename;
+            $employee->encrypted_filename = $encryptedFilename;
+        }
+
         $employee->save();
 
         return redirect()->route('employees.index');
