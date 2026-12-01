@@ -173,7 +173,7 @@ class EmployeeController extends Controller
         $employee = Employee::find($id);
 
         // Delete old files from storage
-        if ($employee->encrypted_filename !== null) {
+        if ($employee->encrypted_filename !== null && $file != null) {
             Storage::delete('files/' . $employee->encrypted_filename);
         }
 
