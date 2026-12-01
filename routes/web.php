@@ -36,7 +36,6 @@ Route::middleware('auth')->group(function () {
     Route::get('/public-disk', function () {
         Storage::disk('public')->put('public-example.txt', 'This is public example content');
         return Storage::disk('public')->url('public-example.txt');
-        // return Storage::url('public-example.txt');
     });
 
     // Menampilkan isi file
@@ -60,18 +59,15 @@ Route::middleware('auth')->group(function () {
 
     // Mengunduh file 
     Route::get('/download-local-file', function () {
-        // return Storage::disk('local')->download('local-example.txt', 'local-file.txt');
         return Storage::disk('local')->download('local-example.txt', 'local-file.txt');
     });
 
     Route::get('/download-public-file', function () {
-        // return Storage::disk('public')->download('public-example.txt', 'public-file.txt');
         return Storage::disk('public')->download('public-example.txt', 'public-file.txt');
     });
 
     // URL, ukuran, dan lokasi file
     Route::get('/file-url', function () {
-        // return Storage::disk('public')->url('public-example.txt');
         return Storage::disk('public')->url('public-example.txt');
     });
 
@@ -91,7 +87,6 @@ Route::middleware('auth')->group(function () {
 
     Route::post('/upload-example', function (Request $request) {
         $path = $request->file('avatar')->store('avatars', 'public');
-        // return Storage::disk('public')->url($path);
         return Storage::disk('public')->url($path);
     })->name('upload-example');
 
