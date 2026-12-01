@@ -234,7 +234,14 @@ class EmployeeController extends Controller
         //     ->delete();
 
         // ELOQUENT
-        Employee::find($id)->delete();
+        $employee = Employee::find($id);
+
+        // Delete files from storage
+        if ($employee->encrypted_filename !== null) {
+            Storage::delete('files/' . $employee->encrypted_filename);
+        }
+
+        $employee->delete();
 
         return redirect()->route('employees.index');
     }
