@@ -19,19 +19,6 @@ class EmployeeController extends Controller
     {
         $pageTitle = 'Employee List';
 
-        // RAW SQL QUERY
-        // $employees = DB::select('
-        //     select *, employees.id as employee_id, positions.name as position_name
-        //     from employees
-        //     left join positions on employees.position_id = positions.id
-        // ');
-
-        // QUERY BUILDER
-        // $employees = DB::table('employees')
-        //     ->leftJoin('positions', 'employees.position_id', '=', 'positions.id')
-        //     ->select('*', 'employees.id as employee_id', 'positions.name as position_name')
-        //     ->get();
-
         // ELOQUENT
         $employees = Employee::all();
 
@@ -48,12 +35,6 @@ class EmployeeController extends Controller
     public function create()
     {
         $pageTitle = 'Create Employee';
-
-        // RAW SQL Query
-        // $positions = DB::select('select * from positions');
-
-        // QUERY BUILDER
-        // $positions = DB::table('positions')->get();
 
         // ELOQUENT
         $positions = Position::all();
@@ -122,21 +103,6 @@ class EmployeeController extends Controller
     {
         $pageTitle = 'Employee Detail';
 
-        // RAW SQL QUERY
-        // $employee = collect(DB::select('
-        //     select *, employees.id as employee_id, positions.name as position_name
-        //     from employees
-        //     left join positions on employees.position_id = positions.id
-        //     where employees.id = ?
-        // ', [$id]))->first();
-
-        // QUERY BUILDER
-        // $employee = DB::table('employees')
-        //     ->leftJoin('positions', 'employees.position_id', '=', 'positions.id')
-        //     ->select('*', 'employees.id as employee_id', 'positions.name as position_name')
-        //     ->where('employees.id', $id)
-        //     ->first();
-
         // ELOQUENT
         // $employee = Employee::find($id);
         $employee = Employee::findOrFail($id);
@@ -203,8 +169,6 @@ class EmployeeController extends Controller
             $file->store('files');
         }
 
-
-
         // ELOQUENT
         $employee = Employee::find($id);
 
@@ -234,11 +198,6 @@ class EmployeeController extends Controller
      */
     public function destroy(string $id)
     {
-        // QUERY BUILDER
-        // DB::table('employees')
-        //     ->where('id', $id)
-        //     ->delete();
-
         // ELOQUENT
         $employee = Employee::find($id);
 
